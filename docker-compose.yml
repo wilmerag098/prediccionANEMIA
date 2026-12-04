@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: anemia_postgres16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-anemia_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-anemia_secure_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-anemia_infantil_db}
+      TZ: America/Lima
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres16_anemia_data:/var/lib/postgresql/data
+      - ./database/init_postgres16.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-anemia_admin} -d ${POSTGRES_DB:-anemia_infantil_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres16_anemia_data:
