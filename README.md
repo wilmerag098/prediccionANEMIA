@@ -1,6 +1,10 @@
-# HemoGuard Infantil — Plataforma Web de Predicción y Prevención de Anemia Infantil
+# PrediSalud — Sistema de Predicción y Prevención de Anemia Infantil
 
-Aplicación web profesional, escalable y segura diseñada para el personal de salud (CRED, Pediatría, Nutrición, Obstetricia) y vigilancia epidemiológica, enfocada en el **diagnóstico temprano de riesgo de anemia infantil (6 a 59 meses)** mediante **Machine Learning (`modelo_xgboost_anemia.pkl`)** y la **prevención nutricional interactiva**.
+<p align="center">
+  <img src="doc/img/logo_predisalud.png" alt="PrediSalud Logo Oficial" width="240" />
+</p>
+
+Aplicación web profesional, escalable y segura (**PrediSalud**) diseñada para el personal de salud (CRED, Pediatría, Nutrición, Obstetricia), vigilancia epidemiológica y familias, enfocada en el **diagnóstico temprano de riesgo de anemia infantil (6 a 59 meses)** mediante **Machine Learning (`modelo_xgboost_anemia.pkl`)** y la **prevención nutricional interactiva**.
 
 ---
 

@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     )
 
     APP_ENV: str = "development"
-    APP_NAME: str = "HemoGuard Infantil API - Predicción y Prevención de Anemia"
+    APP_NAME: str = "PrediSalud API - Sistema de Predicción y Prevención de Anemia Infantil"
     APP_VERSION: str = "1.0.0"
     API_PREFIX: str = "/api"
 

@@ -12,50 +12,88 @@ import { AuthService } from './core/services/auth.service';
       <router-outlet />
     } @else {
       <div class="app-shell">
-        <aside class="sidebar">
-          <div class="sidebar-brand">
-            <div class="logo-dot">+</div>
-            <div>
-              <strong>HemoGuard</strong>
-              <small>Anemia Infantil ML</small>
+        <aside class="sidebar" aria-label="Navegación principal">
+          <div>
+            <div class="sidebar-brand">
+              <div class="brand-icon" aria-hidden="true">
+                <img
+                  src="assets/logo/predisalud-icon.png"
+                  alt="Logo PrediSalud"
+                  class="sidebar-logo-img"
+                />
+              </div>
+              <div class="brand-copy">
+                <strong class="brand-wordmark">
+                  <span class="predi-blue">Predi</span><span class="salud-green">Salud</span>
+                </strong>
+                <small>Predicción y Prevención Infantil</small>
+              </div>
             </div>
-          </div>
 
-          <nav class="sidebar-nav">
-            @if (auth.isAuthenticated()) {
-              <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
-                <span>📊</span> Dashboard Principal
+            <nav class="sidebar-nav">
+              @if (auth.isAuthenticated()) {
+                <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
+                  <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="9" rx="2" />
+                    <rect x="14" y="3" width="7" height="5" rx="2" />
+                    <rect x="14" y="12" width="7" height="9" rx="2" />
+                    <rect x="3" y="16" width="7" height="5" rx="2" />
+                  </svg>
+                  <span>Dashboard Médico</span>
+                </a>
+
+                <a routerLink="/tamizaje" routerLinkActive="active" class="nav-link">
+                  <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 12h6M12 9v6" stroke-linecap="round" />
+                    <rect x="4" y="3" width="16" height="18" rx="3" />
+                  </svg>
+                  <span>Evaluación de Anemia</span>
+                </a>
+
+                <a routerLink="/historial" routerLinkActive="active" class="nav-link">
+                  <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M17 7h4v4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span>Seguimiento Infantil</span>
+                </a>
+              }
+
+              <a routerLink="/educacion" routerLinkActive="active" class="nav-link">
+                <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 6.5c-2.5-2-6-2-8.5 0v12c2.5-2 6-2 8.5 0 2.5-2 6-2 8.5 0v-12c-2.5-2-6-2-8.5 0Z" stroke-linejoin="round" />
+                </svg>
+                <span>Guía para Familias</span>
               </a>
-              <a routerLink="/tamizaje" routerLinkActive="active" class="nav-link">
-                <span>🩺</span> Formulario Clínico ML
-              </a>
-              <a routerLink="/historial" routerLinkActive="active" class="nav-link">
-                <span>📈</span> Historial Longitudinal
-              </a>
-            }
-            <a routerLink="/educacion" routerLinkActive="active" class="nav-link">
-              <span>🥗</span> Módulo Educativo
-            </a>
-          </nav>
+            </nav>
+          </div>
 
           <div class="sidebar-footer">
             @if (auth.currentUser(); as user) {
               <div class="user-card">
-                <strong class="user-email">{{ user.email }}</strong>
-                <small>{{ user.especialidad }} ({{ user.rol }})</small>
+                <div class="user-badge-row">
+                  <span class="role-dot"></span>
+                  <strong class="user-email">{{ user.nombre_completo || user.email }}</strong>
+                </div>
+                @if (user.username) {
+                  <small class="user-handle">&#64;{{ user.username }} · {{ user.email }}</small>
+                } @else if (user.nombre_completo) {
+                  <small class="user-handle">{{ user.email }}</small>
+                }
+                <small>{{ user.especialidad }}</small>
                 @if (user.centro_salud_nombre) {
                   <small class="center-tag">{{ user.centro_salud_nombre }}</small>
                 }
                 <button
                   type="button"
-                  class="btn btn-outline btn-sm logout-btn"
+                  class="btn btn-danger btn-sm logout-btn"
                   (click)="auth.logout()"
                 >
-                  Cerrar Sesión Segura
+                  Cerrar Sesión
                 </button>
               </div>
             } @else {
-              <a routerLink="/login" class="btn btn-primary full-w">Iniciar Sesión JWT</a>
+              <a routerLink="/login" class="btn btn-secondary full-w">Ingresar al Portal</a>
             }
           </div>
         </aside>
@@ -71,127 +109,213 @@ import { AuthService } from './core/services/auth.service';
       .app-shell {
         min-height: 100vh;
         display: grid;
-        grid-template-columns: 265px 1fr;
+        grid-template-columns: 276px 1fr;
+        background-color: var(--bg-alt);
       }
+
+      /* SIDEBAR OFICIAL: #38BDF8 (Celeste) */
       .sidebar {
-        background: #0f172a;
-        color: #f8fafc;
-        padding: 1.5rem 1.15rem;
+        background-color: #38BDF8;
+        color: #FFFFFF;
+        padding: 1.65rem 1.25rem;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         position: sticky;
         top: 0;
         height: 100vh;
+        box-shadow: 4px 0 20px rgba(56, 189, 248, 0.16);
+        z-index: 10;
       }
+
       .sidebar-brand {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        padding: 0 0.4rem 1.4rem;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        gap: 0.78rem;
+        padding: 0.72rem 0.85rem;
+        background: #FFFFFF;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(15, 41, 66, 0.1);
+        margin-bottom: 0.25rem;
       }
-      .logo-dot {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #0f766e, #e11d48);
+
+      .brand-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #F0F9FF;
+        border: 1px solid #E0F2FE;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-weight: 800;
-        font-size: 1.3rem;
+        flex-shrink: 0;
+        padding: 4px;
       }
-      .sidebar-brand strong {
+
+      .sidebar-logo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
         display: block;
-        font-size: 1.05rem;
       }
-      .sidebar-brand small {
-        color: #94a3b8;
-        font-size: 0.76rem;
+
+      .brand-wordmark {
+        display: block;
+        font-size: 1.24rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.1;
       }
+
+      .predi-blue {
+        color: #0058B8;
+      }
+
+      .salud-green {
+        color: #00C48C;
+      }
+
+      .brand-copy small {
+        display: block;
+        color: #475569;
+        font-size: 0.73rem;
+        font-weight: 600;
+        margin-top: 0.12rem;
+        line-height: 1.2;
+      }
+
       .sidebar-nav {
         display: flex;
         flex-direction: column;
-        gap: 0.35rem;
-        margin-top: 1.25rem;
-        flex: 1;
+        gap: 0.48rem;
+        margin-top: 1.45rem;
       }
+
       .nav-link {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
-        padding: 0.72rem 0.9rem;
-        border-radius: 10px;
-        color: #cbd5e1;
+        gap: 0.78rem;
+        padding: 0.82rem 1rem;
+        border-radius: 14px;
+        color: #FFFFFF;
         text-decoration: none;
-        font-size: 0.9rem;
+        font-size: 0.94rem;
         font-weight: 600;
-        transition: all 0.16s ease;
+        transition: all 0.2s ease;
       }
+
+      .nav-svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+
       .nav-link:hover {
-        background: #1e293b;
-        color: #ffffff;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateX(2px);
       }
+
       .nav-link.active {
-        background: #0f766e;
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35);
+        background: #FFFFFF;
+        color: #374151;
+        box-shadow: 0 6px 16px rgba(55, 65, 81, 0.1);
       }
+
+      .nav-link.active .nav-svg {
+        color: #38BDF8;
+      }
+
       .sidebar-footer {
-        padding-top: 1rem;
-        border-top: 1px solid rgba(148, 163, 184, 0.16);
+        padding-top: 1.15rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.28);
       }
+
       .user-card {
         display: flex;
         flex-direction: column;
-        gap: 0.2rem;
-        background: rgba(30, 41, 59, 0.7);
-        border-radius: 12px;
-        padding: 0.85rem;
+        gap: 0.28rem;
+        background: rgba(255, 255, 255, 0.95);
+        color: #374151;
+        border-radius: 16px;
+        padding: 1rem;
+        box-shadow: 0 4px 14px rgba(55, 65, 81, 0.08);
       }
+
+      .user-badge-row {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .role-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background-color: #34D399;
+        flex-shrink: 0;
+      }
+
       .user-email {
-        font-size: 0.8rem;
+        font-size: 0.84rem;
+        color: #1E293B;
+        word-break: break-word;
+      }
+
+      .user-handle {
+        font-size: 0.73rem !important;
+        color: #0284C7 !important;
+        font-weight: 600;
         word-break: break-all;
       }
+
       .user-card small {
-        font-size: 0.73rem;
-        color: #94a3b8;
+        font-size: 0.76rem;
+        color: #6B7280;
       }
+
       .center-tag {
-        color: #5eead4 !important;
+        color: #0284C7 !important;
+        font-weight: 600;
       }
+
       .logout-btn {
-        margin-top: 0.55rem;
+        margin-top: 0.6rem;
         width: 100%;
-        background: transparent;
-        color: #f8fafc;
-        border-color: rgba(148, 163, 184, 0.35);
       }
-      .logout-btn:hover {
-        background: rgba(239, 68, 68, 0.2);
-        border-color: #ef4444;
-        color: #fecaca;
-      }
+
       .full-w {
         width: 100%;
       }
+
       .main-viewport {
-        padding: 1.85rem 2.2rem;
+        padding: 2.1rem 2.5rem;
         max-width: 1440px;
         width: 100%;
         margin: 0 auto;
       }
-      @media (max-width: 860px) {
+
+      @media (max-width: 900px) {
         .app-shell {
           grid-template-columns: 1fr;
         }
         .sidebar {
           position: static;
           height: auto;
+          padding: 1.2rem;
+          gap: 1rem;
+        }
+        .sidebar-nav {
+          flex-direction: row;
+          flex-wrap: wrap;
+          margin-top: 1rem;
+        }
+        .nav-link {
+          flex: 1 1 auto;
+          justify-content: center;
+          padding: 0.65rem 0.85rem;
         }
         .main-viewport {
-          padding: 1.2rem;
+          padding: 1.35rem;
         }
       }
     `,

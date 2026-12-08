@@ -1,10 +1,20 @@
-from fastapi import APIRouter, Depends, status
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import enforce_auth_rate_limit, get_current_user
 from app.core.database import get_db
 from app.models.user import User
-from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserProfileResponse
+from app.schemas.auth import (
+    AvailabilityResponse,
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
+    LoginRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserProfileResponse,
+)
 from app.services.auth_service import AuthService
 
 router = APIRouter(prefix="/auth", tags=["Autenticación y Seguridad JWT"])
@@ -14,7 +24,7 @@ router = APIRouter(prefix="/auth", tags=["Autenticación y Seguridad JWT"])
     "/login",
     response_model=TokenResponse,
     dependencies=[Depends(enforce_auth_rate_limit)],
-    summary="Autenticar personal de salud o usuario y emitir JWT",
+    summary="Autenticar personal de salud o usuario por usuario/correo y emitir JWT",
 )
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
     return AuthService(db).login(payload)
@@ -29,6 +39,31 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
 )
 def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenResponse:
     return AuthService(db).register(payload)
+
+
+@router.post(
+    "/forgot-password",
+    response_model=ForgotPasswordResponse,
+    dependencies=[Depends(enforce_auth_rate_limit)],
+    summary="Solicitar enlace de recuperación de contraseña",
+)
+def forgot_password(
+    payload: ForgotPasswordRequest, db: Session = Depends(get_db)
+) -> ForgotPasswordResponse:
+    return AuthService(db).request_password_recovery(payload)
+
+
+@router.get(
+    "/check-availability",
+    response_model=AvailabilityResponse,
+    summary="Verificar disponibilidad de correo o nombre de usuario antes de registrar",
+)
+def check_availability(
+    email: Optional[str] = Query(default=None, max_length=160),
+    username: Optional[str] = Query(default=None, max_length=60),
+    db: Session = Depends(get_db),
+) -> AvailabilityResponse:
+    return AuthService(db).check_availability(email=email, username=username)
 
 
 @router.get(

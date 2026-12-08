@@ -17,17 +17,17 @@ import {
     <div class="education-page">
       <header class="page-header">
         <div>
-          <h1 class="page-title">Módulo Educativo y Prevención Nutricional</h1>
+          <h1 class="page-title">Guía Amigable de Nutrición y Prevención para Familias</h1>
           <p class="page-subtitle">
-            Pautas interactivas de alimentación rica en hierro hemínico, suplementación y corrección por altitud según la edad del niño.
+            Descubre qué alimentos ricos en hierro, porciones y cuidados ayudan a tu niño o niña a crecer fuerte, activo y sin anemia en cada etapa.
           </p>
         </div>
       </header>
 
       @if (guide(); as g) {
-        <!-- Selector Interactivo de Etapa Etaria -->
+        <!-- Selector Amigable por Etapa de Edad -->
         <section class="card stage-selector-card">
-          <div class="section-caption">Seleccione la Edad / Etapa de Desarrollo del Niño:</div>
+          <div class="section-caption">Elige la etapa de edad de tu niño o niña:</div>
           <div class="stage-pills">
             @for (st of g.todas_las_etapas; track st.id) {
               <button
@@ -36,7 +36,7 @@ import {
                 [class.active]="g.etapa_seleccionada.id === st.id"
                 (click)="selectAge(st.edad_min_meses)"
               >
-                <strong>{{ st.edad_min_meses }} – {{ st.edad_max_meses }} meses</strong>
+                <strong>{{ st.edad_min_meses }} a {{ st.edad_max_meses }} meses</strong>
               </button>
             }
           </div>
@@ -45,47 +45,47 @@ import {
             <div class="stage-detail-head">
               <h2>{{ g.etapa_seleccionada.rango_etiqueta }}</h2>
               <span class="badge badge-BAJO">
-                Requerimiento diario: {{ g.etapa_seleccionada.hierro_diario_requerido_mg }} mg Fe/día
+                Meta diaria: {{ g.etapa_seleccionada.hierro_diario_requerido_mg }} mg de hierro
               </span>
             </div>
 
             <div class="stage-specs-grid">
               <div class="spec-box">
-                <small>Consistencia Recomendada</small>
+                <small>Textura de la Comidita</small>
                 <strong>{{ g.etapa_seleccionada.consistencia_alimentos }}</strong>
               </div>
               <div class="spec-box">
-                <small>Cantidad por Comida</small>
+                <small>Porción Recomendada</small>
                 <strong>{{ g.etapa_seleccionada.cantidad_por_comida }}</strong>
               </div>
               <div class="spec-box">
-                <small>Frecuencia Diaria</small>
+                <small>Veces al Día</small>
                 <strong>{{ g.etapa_seleccionada.frecuencia_diaria }}</strong>
               </div>
             </div>
 
             <div class="protocol-grid">
               <div class="protocol-card prev">
-                <h4>Suplementación Preventiva</h4>
+                <h4>Suplementación para Prevenir</h4>
                 <p>{{ g.etapa_seleccionada.esquema_suplementacion_preventiva }}</p>
               </div>
               <div class="protocol-card ther">
-                <h4>Esquema Terapéutico (si hay Anemia Confirmada)</h4>
+                <h4>Tratamiento si ya tiene Anemia</h4>
                 <p>{{ g.etapa_seleccionada.esquema_tratamiento_terapeutico }}</p>
               </div>
             </div>
 
             <div class="guidelines-columns">
-              <div>
-                <h4>Pautas Clave de Prevención</h4>
+              <div class="guide-box">
+                <h4>Consejos Prácticos en Casa</h4>
                 <ul>
                   @for (p of g.etapa_seleccionada.pautas_clave; track p) {
                     <li>{{ p }}</li>
                   }
                 </ul>
               </div>
-              <div>
-                <h4>Signos Clínicos de Alarma</h4>
+              <div class="guide-box">
+                <h4>Señales para Acudir al Centro de Salud</h4>
                 <ul>
                   @for (s of g.etapa_seleccionada.signos_alarma; track s) {
                     <li>{{ s }}</li>
@@ -96,12 +96,12 @@ import {
           </div>
         </section>
 
-        <!-- Explorador Interactivo de Alimentos Ricos en Hierro -->
+        <!-- Catálogo Interactivo de Alimentos Ricos en Hierro -->
         <section class="card foods-section">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Catálogo Interactivo de Alimentos Ricos en Hierro</h2>
-              <small class="unit-hint">Contenido de hierro elemental (mg por cada 100 g de porción comestible)</small>
+              <h2 class="card-title">Súper Alimentos Ricos en Hierro</h2>
+              <small class="unit-hint">Aporte de hierro por cada 100 gramos de alimento preparado</small>
             </div>
 
             <div class="food-filters">
@@ -117,10 +117,10 @@ import {
                 [ngModel]="categoryFilter()"
                 (ngModelChange)="categoryFilter.set($event)"
               >
-                <option value="ALL">Todas las categorías</option>
-                <option value="HIERRO_HEMINICO">Hierro Hemínico (Origen Animal)</option>
-                <option value="HIERRO_NO_HEMINICO">Hierro No Hemínico (Vegetal)</option>
-                <option value="FACILITADOR_VIT_C">Facilitadores Vitamina C</option>
+                <option value="ALL">Todos los alimentos</option>
+                <option value="HIERRO_HEMINICO">Origen Animal (Mejor absorción)</option>
+                <option value="HIERRO_NO_HEMINICO">Menestras y Verduras</option>
+                <option value="FACILITADOR_VIT_C">Frutas con Vitamina C</option>
               </select>
             </div>
           </div>
@@ -139,8 +139,8 @@ import {
                   ></div>
                 </div>
                 <div class="food-meta">
-                  <span>Porción: <strong>{{ food.porcion_sugerida }}</strong></span>
-                  <span>Desde: {{ food.edad_minima_meses }}m · Absorción {{ food.biodisponibilidad.replace('_', ' ') }}</span>
+                  <span>Porción ideal: <strong>{{ food.porcion_sugerida }}</strong></span>
+                  <span>Desde los {{ food.edad_minima_meses }} meses · Absorción {{ food.biodisponibilidad.replace('_', ' ') }}</span>
                 </div>
                 <p class="food-prep">{{ food.preparacion_recomendada }}</p>
               </article>
@@ -148,12 +148,12 @@ import {
           </div>
         </section>
 
-        <!-- Sinergias, Inhibidores y Calculadora de Altitud -->
+        <!-- Combinaciones y Calculadora de Altitud -->
         <section class="bottom-edu-grid">
           <article class="card">
-            <h3 class="card-title">Combinaciones Sinérgicas vs. Inhibidores de Hierro</h3>
+            <h3 class="card-title">¿Cómo aprovechar mejor el hierro en las comidas?</h3>
             <div class="synergy-box good">
-              <strong>Potenciadores de Absorción (Sí combinar):</strong>
+              <strong>Combinaciones que multiplican la absorción:</strong>
               <ul>
                 @for (item of g.combinaciones_sinergicas; track item) {
                   <li>{{ item }}</li>
@@ -161,7 +161,7 @@ import {
               </ul>
             </div>
             <div class="synergy-box bad">
-              <strong>Inhibidores a Evitar en Comidas Infantiles:</strong>
+              <strong>Bebidas y hábitos que debemos evitar junto al almuerzo:</strong>
               <ul>
                 @for (inh of g.inhibidores_absorcion_evitar; track inh) {
                   <li>{{ inh }}</li>
@@ -171,14 +171,14 @@ import {
           </article>
 
           <article class="card">
-            <h3 class="card-title">Calculadora OMS/MINSA de Ajuste de Hb por Altitud</h3>
+            <h3 class="card-title">¿Vives en altura? Consulta el nivel saludable de Hemoglobina</h3>
             <p class="unit-hint">
-              Deslice o ingrese la altitud de la localidad para conocer el punto de corte real de diagnóstico de anemia.
+              A mayor altitud sobre el nivel del mar, el cuerpo de tu niño necesita un poco más de hemoglobina para llevar oxígeno.
             </p>
 
             <div class="altitude-control">
               <label class="form-label" for="altRange">
-                Altitud Localidad: <span class="mono">{{ selectedAltitude() }} msnm</span>
+                Altitud de tu ciudad o comunidad: <span class="mono">{{ selectedAltitude() }} msnm</span>
               </label>
               <input
                 id="altRange"
@@ -194,19 +194,19 @@ import {
             @if (altitudeInfo(); as alt) {
               <div class="alt-results">
                 <div class="alt-stat">
-                  <small>Factor de Corrección</small>
+                  <small>Ajuste por Altura</small>
                   <strong class="mono">+{{ alt.ajuste_hb_g_dl | number: '1.2-2' }} g/dL</strong>
                 </div>
-                <div class="alt-stat">
-                  <small>Corte Niño 6–59m</small>
-                  <strong class="mono text-teal">{{ alt.corte_normal_nino_6_59m_g_dl | number: '1.2-2' }} g/dL</strong>
+                <div class="alt-stat highlight-stat">
+                  <small>Mínimo Niño (6–59m)</small>
+                  <strong class="mono text-sky">{{ alt.corte_normal_nino_6_59m_g_dl | number: '1.2-2' }} g/dL</strong>
                 </div>
                 <div class="alt-stat">
-                  <small>Corte Madre Lactante</small>
+                  <small>Mínimo Mamá</small>
                   <strong class="mono">{{ alt.corte_normal_mujer_lactante_g_dl | number: '1.2-2' }} g/dL</strong>
                 </div>
               </div>
-              <div class="alert-banner alert-info" style="margin-top: 0.9rem; margin-bottom: 0;">
+              <div class="alert-banner alert-info" style="margin-top: 1rem; margin-bottom: 0;">
                 <strong>{{ alt.clasificacion_hipoxia }}:</strong> {{ alt.recomendacion_altitud }}
               </div>
             }
@@ -218,224 +218,255 @@ import {
   styles: [
     `
       .stage-selector-card {
-        margin-bottom: 1.3rem;
+        margin-bottom: 1.5rem;
       }
       .section-caption {
-        font-size: 0.82rem;
+        font-size: 0.85rem;
         font-weight: 700;
-        text-transform: uppercase;
-        color: #64748b;
-        margin-bottom: 0.65rem;
+        color: #6B7280;
+        margin-bottom: 0.75rem;
       }
       .stage-pills {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.6rem;
-        margin-bottom: 1.25rem;
+        gap: 0.65rem;
+        margin-bottom: 1.4rem;
       }
       .stage-pill {
-        padding: 0.6rem 1.05rem;
+        padding: 0.65rem 1.2rem;
         border-radius: 999px;
-        border: 1.5px solid #cbd5e1;
-        background: #ffffff;
-        color: #334155;
+        border: 1.5px solid #E5E7EB;
+        background: #FFFFFF;
+        color: #374151;
+        font-family: inherit;
+        font-size: 0.9rem;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: all 0.18s ease;
+      }
+      .stage-pill:hover {
+        border-color: #38BDF8;
+        background: #F0F9FF;
       }
       .stage-pill.active {
-        background: #0f766e;
-        border-color: #0f766e;
-        color: #ffffff;
-        box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+        background: #38BDF8;
+        border-color: #38BDF8;
+        color: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
       }
       .stage-detail-head {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-bottom: 1rem;
+        gap: 0.85rem;
+        margin-bottom: 1.15rem;
       }
       .stage-detail-head h2 {
         margin: 0;
-        font-size: 1.2rem;
+        font-size: 1.25rem;
+        color: #374151;
       }
       .stage-specs-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 0.85rem;
-        margin-bottom: 1rem;
+        gap: 1rem;
+        margin-bottom: 1.15rem;
       }
       .spec-box {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 0.8rem 0.95rem;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+        border-radius: 14px;
+        padding: 0.95rem 1.1rem;
       }
       .spec-box small {
         display: block;
-        font-size: 0.75rem;
-        color: #64748b;
-        margin-bottom: 0.2rem;
+        font-size: 0.77rem;
+        font-weight: 600;
+        color: #6B7280;
+        margin-bottom: 0.25rem;
       }
       .spec-box strong {
-        font-size: 0.88rem;
+        font-size: 0.92rem;
+        color: #374151;
       }
       .protocol-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 0.9rem;
-        margin-bottom: 1rem;
+        gap: 1rem;
+        margin-bottom: 1.15rem;
       }
       .protocol-card {
-        border-radius: 10px;
-        padding: 0.85rem 1rem;
-        font-size: 0.86rem;
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
+        font-size: 0.88rem;
       }
       .protocol-card h4 {
-        margin: 0 0 0.3rem;
-        font-size: 0.86rem;
+        margin: 0 0 0.35rem;
+        font-size: 0.9rem;
       }
       .protocol-card p {
         margin: 0;
       }
       .protocol-card.prev {
-        background: #f0fdfa;
-        border: 1px solid #99f6e4;
-        color: #115e59;
+        background: #ECFDF5;
+        border: 1px solid #A7F3D0;
+        color: #065F46;
       }
       .protocol-card.ther {
-        background: #fff7ed;
-        border: 1px solid #fed7aa;
-        color: #9a3412;
+        background: #FFF1F2;
+        border: 1px solid #FECDD3;
+        color: #9F1239;
       }
       .guidelines-columns {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 1rem;
-        font-size: 0.86rem;
+        gap: 1.15rem;
+        font-size: 0.88rem;
+      }
+      .guide-box {
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
       }
       .guidelines-columns h4 {
-        margin: 0 0 0.35rem;
+        margin: 0 0 0.45rem;
+        color: #374151;
       }
       .guidelines-columns ul {
         margin: 0;
         padding-left: 1.15rem;
+        color: #6B7280;
       }
       .foods-section {
-        margin-bottom: 1.3rem;
+        margin-bottom: 1.5rem;
       }
       .food-filters {
         display: flex;
-        gap: 0.65rem;
+        gap: 0.75rem;
         flex-wrap: wrap;
       }
       .food-filters .form-control {
         width: auto;
-        min-width: 220px;
+        min-width: 230px;
       }
       .foods-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-        gap: 0.95rem;
+        grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+        gap: 1.1rem;
       }
       .food-card {
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 0.95rem;
-        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 16px;
+        padding: 1.15rem;
+        background: #FFFFFF;
+        box-shadow: 0 2px 10px rgba(55, 65, 81, 0.03);
+        transition: transform 0.18s ease, border-color 0.18s ease;
+      }
+      .food-card:hover {
+        transform: translateY(-2px);
+        border-color: #38BDF8;
       }
       .food-top {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        gap: 0.5rem;
-        margin-bottom: 0.45rem;
+        gap: 0.6rem;
+        margin-bottom: 0.55rem;
       }
       .fe-badge {
-        background: #fef2f2;
-        color: #b91c1c;
-        border: 1px solid #fecaca;
-        font-size: 0.76rem;
+        background: #FFE4E6;
+        color: #E11D48;
+        border: 1px solid #FECDD3;
+        font-size: 0.78rem;
         font-weight: 700;
-        padding: 0.15rem 0.5rem;
-        border-radius: 6px;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
         white-space: nowrap;
       }
       .fe-bar-track {
-        height: 7px;
-        background: #f1f5f9;
+        height: 8px;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
         border-radius: 999px;
         overflow: hidden;
-        margin-bottom: 0.55rem;
+        margin-bottom: 0.65rem;
       }
       .fe-bar-fill {
         height: 100%;
-        background: linear-gradient(90deg, #dc2626, #0f766e);
+        background: linear-gradient(90deg, #34D399, #FB7185);
+        border-radius: 999px;
       }
       .food-meta {
         display: flex;
         flex-direction: column;
-        font-size: 0.78rem;
-        color: #475569;
-        gap: 0.15rem;
+        font-size: 0.8rem;
+        color: #6B7280;
+        gap: 0.2rem;
       }
       .food-prep {
-        margin: 0.5rem 0 0;
-        font-size: 0.81rem;
-        color: #334155;
+        margin: 0.6rem 0 0;
+        font-size: 0.84rem;
+        color: #374151;
       }
       .bottom-edu-grid {
         display: grid;
         grid-template-columns: 1.1fr 1fr;
-        gap: 1.25rem;
+        gap: 1.4rem;
       }
       .synergy-box {
-        border-radius: 10px;
-        padding: 0.8rem 0.95rem;
-        font-size: 0.84rem;
-        margin-top: 0.8rem;
+        border-radius: 14px;
+        padding: 0.95rem 1.1rem;
+        font-size: 0.86rem;
+        margin-top: 0.95rem;
       }
       .synergy-box ul {
-        margin: 0.35rem 0 0;
+        margin: 0.4rem 0 0;
         padding-left: 1.15rem;
       }
       .synergy-box.good {
-        background: #ecfdf5;
-        border: 1px solid #a7f3d0;
-        color: #065f46;
+        background: #F0FDF4;
+        border: 1px solid #BBF7D0;
+        color: #166534;
       }
       .synergy-box.bad {
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        color: #991b1b;
+        background: #FFF1F2;
+        border: 1px solid #FECDD3;
+        color: #9F1239;
       }
       .altitude-control {
-        margin: 1rem 0;
+        margin: 1.15rem 0;
       }
       .altitude-control input[type='range'] {
         width: 100%;
-        accent-color: #0f766e;
+        accent-color: #38BDF8;
+        cursor: pointer;
       }
       .alt-results {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 0.65rem;
+        gap: 0.75rem;
       }
       .alt-stat {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 0.7rem;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+        border-radius: 14px;
+        padding: 0.85rem 0.7rem;
         text-align: center;
+      }
+      .highlight-stat {
+        background: #F0F9FF;
+        border-color: #BAE6FD;
       }
       .alt-stat small {
         display: block;
-        font-size: 0.73rem;
-        color: #64748b;
+        font-size: 0.75rem;
+        color: #6B7280;
+        margin-bottom: 0.2rem;
       }
-      .text-teal {
-        color: #0f766e;
+      .text-sky {
+        color: #0284C7;
+        font-size: 1.05rem;
       }
       @media (max-width: 960px) {
         .protocol-grid,

@@ -15,18 +15,18 @@ import {
     <div class="history-page">
       <header class="page-header">
         <div>
-          <h1 class="page-title">Historial Clínico y Seguimiento Longitudinal</h1>
+          <h1 class="page-title">Seguimiento Infantil e Historial de Controles</h1>
           <p class="page-subtitle">
-            Trazabilidad anonimizada por UUID para evaluar evolución antropométrica y respuesta a la suplementación.
+            Revisa el progreso de crecimiento y prevención de cada niño mediante su código protegido a lo largo del tiempo.
           </p>
         </div>
       </header>
 
-      <!-- Filtros -->
+      <!-- Barra de Búsqueda y Filtros -->
       <section class="card filter-bar">
         <div class="filter-inputs">
           <div class="form-group">
-            <label class="form-label" for="searchCode">Código Anonimizado</label>
+            <label class="form-label" for="searchCode">Código del Niño/a</label>
             <input
               id="searchCode"
               type="text"
@@ -46,17 +46,17 @@ import {
               (change)="applyFilters()"
             >
               <option value="">Todos los niveles</option>
-              <option value="MUY_ALTO">Muy Alto</option>
-              <option value="ALTO">Alto</option>
-              <option value="MODERADO">Moderado</option>
-              <option value="BAJO">Bajo</option>
+              <option value="BAJO">Riesgo Bajo</option>
+              <option value="MODERADO">Riesgo Moderado</option>
+              <option value="ALTO">Riesgo Alto</option>
+              <option value="MUY_ALTO">Riesgo Muy Alto</option>
             </select>
           </div>
         </div>
 
         <div class="filter-actions">
           <button type="button" class="btn btn-primary" (click)="applyFilters()">
-            Filtrar Historial
+            Buscar Controles
           </button>
           <button type="button" class="btn btn-outline" (click)="resetFilters()">
             Limpiar
@@ -64,51 +64,54 @@ import {
         </div>
       </section>
 
-      <!-- Panel Longitudinal (si se seleccionó un paciente) -->
+      <!-- Tarjeta de Evolución Longitudinal -->
       @if (longitudinal(); as trackData) {
         <section class="card longitudinal-card">
           <div class="card-header">
             <div>
               <h2 class="card-title">
-                Evolución Longitudinal — Paciente <span class="mono">{{ trackData.codigo_anonimo }}</span>
+                Progreso en el Tiempo — Código <span class="mono">{{ trackData.codigo_anonimo }}</span>
               </h2>
               <small class="unit-hint">
-                UUID: {{ trackData.paciente_id }} | Sexo: {{ trackData.sexo }} |
-                Altitud: {{ trackData.altitud_residencia_msnm }} msnm
+                Sexo: {{ trackData.sexo === 'F' ? 'Niña' : 'Niño' }} ·
+                Altitud: {{ trackData.altitud_residencia_msnm }} msnm ·
+                {{ trackData.total_controles }} controles registrados
               </small>
             </div>
 
             <div class="long-badges">
               <span class="badge" [ngClass]="trendBadgeClass(trackData.tendencia)">
-                Tendencia: {{ trackData.tendencia.replace('_', ' ') }}
+                Evolución: {{ trackData.tendencia.replace('_', ' ') }}
                 ({{ trackData.variacion_riesgo_puntos > 0 ? '+' : '' }}{{ trackData.variacion_riesgo_puntos }} pts)
               </span>
-              <button type="button" class="btn btn-outline btn-sm" (click)="longitudinal.set(null)">
-                Cerrar Evolución
+              <button type="button" class="btn btn-danger btn-sm" (click)="longitudinal.set(null)">
+                Cerrar Vista
               </button>
             </div>
           </div>
 
           @if (trackData.controles.length > 1) {
             <div class="svg-chart-box">
-              <svg viewBox="0 0 640 180" class="trend-svg">
-                <line x1="45" y1="25" x2="610" y2="25" stroke="#fee2e2" stroke-dasharray="4" />
-                <line x1="45" y1="85" x2="610" y2="85" stroke="#fef3c7" stroke-dasharray="4" />
-                <line x1="45" y1="145" x2="610" y2="145" stroke="#dcfce7" stroke-dasharray="4" />
-                <text x="8" y="29" class="axis-txt">80%</text>
-                <text x="8" y="89" class="axis-txt">50%</text>
-                <text x="8" y="149" class="axis-txt">20%</text>
+              <svg viewBox="0 0 640 185" class="trend-svg">
+                <line x1="48" y1="28" x2="610" y2="28" stroke="#FECACA" stroke-dasharray="5" />
+                <line x1="48" y1="88" x2="610" y2="88" stroke="#FDE68A" stroke-dasharray="5" />
+                <line x1="48" y1="148" x2="610" y2="148" stroke="#BBF7D0" stroke-dasharray="5" />
+                <text x="8" y="32" class="axis-txt">80%</text>
+                <text x="8" y="92" class="axis-txt">50%</text>
+                <text x="8" y="152" class="axis-txt">20%</text>
 
                 <polyline
                   fill="none"
-                  stroke="#0f766e"
-                  stroke-width="3.5"
+                  stroke="#38BDF8"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
                   [attr.points]="buildPolylinePoints(trackData)"
                 />
 
                 @for (pt of chartCoordinates(trackData); track pt.label) {
-                  <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="6" fill="#0f172a" />
-                  <text [attr.x]="pt.x" [attr.y]="pt.y - 11" text-anchor="middle" class="pt-txt">
+                  <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="7" fill="#34D399" stroke="#FFFFFF" stroke-width="2.5" />
+                  <text [attr.x]="pt.x" [attr.y]="pt.y - 12" text-anchor="middle" class="pt-txt">
                     {{ pt.prob }}% ({{ pt.age }}m)
                   </text>
                 }
@@ -120,14 +123,14 @@ import {
             <table class="clinical-table">
               <thead>
                 <tr>
-                  <th>Fecha Control</th>
+                  <th>Fecha</th>
                   <th>Edad</th>
                   <th>Peso / Talla</th>
-                  <th>Hb Materna</th>
+                  <th>Hb Mamá</th>
                   <th>Z Talla/Edad</th>
-                  <th>Suplemento Fe</th>
+                  <th>Suplemento Hierro</th>
                   <th>Probabilidad</th>
-                  <th>Nivel</th>
+                  <th>Estado</th>
                 </tr>
               </thead>
               <tbody>
@@ -138,7 +141,7 @@ import {
                     <td class="mono">{{ ctrl.peso_kg }} kg / {{ ctrl.talla_cm }} cm</td>
                     <td class="mono">{{ ctrl.hemoglobina_madre }} g/dL</td>
                     <td class="mono">{{ ctrl.z_score_talla_edad }} DE</td>
-                    <td>{{ ctrl.recibe_suplemento_hierro ? 'Sí recibe' : 'No' }}</td>
+                    <td>{{ ctrl.recibe_suplemento_hierro ? 'Sí recibe' : 'Pendiente' }}</td>
                     <td class="mono"><strong>{{ ctrl.probabilidad_porcentaje }}%</strong></td>
                     <td>
                       <span class="badge" [ngClass]="'badge-' + ctrl.nivel_riesgo">
@@ -153,28 +156,28 @@ import {
         </section>
       }
 
-      <!-- Tabla Principal Paginada -->
+      <!-- Tabla Principal con Encabezados Celestes y Filas Alternadas Suaves -->
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Registros de Tamizajes ({{ total() }})</h2>
+          <h2 class="card-title">Evaluaciones Registradas ({{ total() }})</h2>
           <span class="unit-hint">Página {{ page() }}</span>
         </div>
 
         @if (loading()) {
-          <div class="empty-msg">Consultando historial clínico...</div>
+          <div class="empty-msg">Cargando historial de controles...</div>
         } @else {
           <div class="table-wrap">
             <table class="clinical-table">
               <thead>
                 <tr>
                   <th>Fecha</th>
-                  <th>Paciente Anónimo</th>
+                  <th>Código Niño/a</th>
                   <th>Edad / Sexo</th>
                   <th>Peso / Talla</th>
-                  <th>Hb Madre</th>
-                  <th>Estado Nutricional</th>
-                  <th>Riesgo XGBoost</th>
-                  <th>Seguimiento</th>
+                  <th>Hb Mamá</th>
+                  <th>Crecimiento</th>
+                  <th>Nivel de Riesgo</th>
+                  <th>Progreso</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,17 +197,17 @@ import {
                     <td>
                       <button
                         type="button"
-                        class="btn btn-soft btn-sm"
+                        class="btn btn-secondary btn-sm"
                         (click)="openLongitudinal(item.paciente_id)"
                       >
-                        Evolución Longitudinal
+                        Ver Evolución
                       </button>
                     </td>
                   </tr>
                 } @empty {
                   <tr>
                     <td colspan="8" class="empty-msg">
-                      No se encontraron tamizajes con los criterios seleccionados.
+                      No se encontraron controles con los filtros seleccionados.
                     </td>
                   </tr>
                 }
@@ -222,7 +225,7 @@ import {
               Anterior
             </button>
             <span class="unit-hint">
-              Mostrando {{ items().length }} de {{ total() }} registros
+              Mostrando {{ items().length }} de {{ total() }} evaluaciones
             </span>
             <button
               type="button"
@@ -244,61 +247,63 @@ import {
         justify-content: space-between;
         align-items: flex-end;
         flex-wrap: wrap;
-        gap: 1rem;
-        margin-bottom: 1.25rem;
+        gap: 1.15rem;
+        margin-bottom: 1.4rem;
       }
       .filter-inputs {
         display: flex;
         flex-wrap: wrap;
-        gap: 1rem;
+        gap: 1.15rem;
         flex: 1;
       }
       .filter-inputs .form-group {
-        min-width: 220px;
+        min-width: 225px;
       }
       .filter-actions {
         display: flex;
-        gap: 0.5rem;
+        gap: 0.6rem;
       }
       .longitudinal-card {
-        margin-bottom: 1.25rem;
-        border: 2px solid #0f766e;
+        margin-bottom: 1.4rem;
+        border: 2px solid #38BDF8;
       }
       .long-badges {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        flex-wrap: wrap;
+        gap: 0.7rem;
       }
       .svg-chart-box {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 0.85rem;
-        margin-bottom: 1rem;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+        border-radius: 14px;
+        padding: 1rem;
+        margin-bottom: 1.15rem;
       }
       .trend-svg {
         width: 100%;
-        max-height: 190px;
+        max-height: 195px;
       }
       .axis-txt {
-        font-size: 10px;
-        fill: #64748b;
+        font-size: 10.5px;
+        font-weight: 600;
+        fill: #6B7280;
       }
       .pt-txt {
-        font-size: 10.5px;
+        font-size: 11px;
         font-weight: 700;
-        fill: #0f172a;
+        fill: #374151;
       }
       .empty-msg {
         text-align: center;
-        padding: 2rem;
-        color: #64748b;
+        padding: 2.2rem;
+        color: #6B7280;
       }
       .pagination-bar {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-top: 1rem;
+        margin-top: 1.15rem;
       }
     `,
   ],
@@ -366,7 +371,7 @@ export class HistoryComponent implements OnInit {
 
   trendBadgeClass(tendencia: string): string {
     if (tendencia === 'MEJORANDO') return 'badge-BAJO';
-    if (tendencia === 'EMPEORANDO') return 'badge-MUY_ALTO';
+    if (tendencia === 'EMPEORANDO') return 'badge-ALTO';
     return 'badge-MODERADO';
   }
 

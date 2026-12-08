@@ -6,12 +6,26 @@ export type AdherenciaTipo = 'ALTA' | 'MEDIA' | 'BAJA' | 'NO_APLICA';
 export interface UserProfile {
   id: string;
   email: string;
+  username?: string | null;
+  nombre_completo?: string | null;
   rol: 'admin' | 'personal_salud' | 'usuario';
   especialidad: string;
   centro_salud_id?: string | null;
   centro_salud_nombre?: string | null;
   activo: boolean;
+  ultimo_acceso?: string | null;
   created_at: string;
+}
+
+export interface ForgotPasswordResponse {
+  status: string;
+  message: string;
+}
+
+export interface AvailabilityResponse {
+  email_available: boolean;
+  username_available: boolean;
+  suggested_username?: string | null;
 }
 
 export interface TokenResponse {

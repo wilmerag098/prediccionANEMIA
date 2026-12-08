@@ -63,6 +63,70 @@ def test_register_login_and_rbac_permissions(
     assert created_center.status_code == 201
 
 
+def test_login_with_username_email_prefix_and_forgot_password(client: TestClient) -> None:
+    reg_resp = client.post(
+        "/api/auth/register",
+        json={
+            "email": "dra.quispe@minsa.gob.pe",
+            "username": "dra.quispe",
+            "nombre_completo": "Dra. Ana Quispe",
+            "password": "PrediSalud2026!",
+            "rol": "personal_salud",
+            "especialidad": "Enfermería CRED",
+        },
+    )
+    assert reg_resp.status_code == 201
+    created_user = reg_resp.json()["user"]
+    assert created_user["username"] == "dra.quispe"
+    assert created_user["nombre_completo"] == "Dra. Ana Quispe"
+
+    # Ingreso mediante nombre de usuario
+    by_username = client.post(
+        "/api/auth/login",
+        json={"email": "dra.quispe", "password": "PrediSalud2026!"},
+    )
+    assert by_username.status_code == 200
+    assert by_username.json()["user"]["email"] == "dra.quispe@minsa.gob.pe"
+
+    # Ingreso mediante prefijo único de correo existente en fixture
+    by_prefix = client.post(
+        "/api/auth/login",
+        json={"identifier": "obstetra.test", "password": "TestPass123!"},
+    )
+    assert by_prefix.status_code == 200
+
+    # Solicitud de recuperación de contraseña
+    forgot_resp = client.post(
+        "/api/auth/forgot-password",
+        json={"identifier": "dra.quispe"},
+    )
+    assert forgot_resp.status_code == 200
+    assert forgot_resp.json()["status"] == "sent"
+
+    # Disponibilidad en tiempo real y resolución automática de colisión de usuario sugerido
+    avail = client.get("/api/auth/check-availability?email=dra.quispe@minsa.gob.pe&username=dra.quispe")
+    assert avail.status_code == 200
+    assert avail.json()["email_available"] is False
+    assert avail.json()["username_available"] is False
+    assert avail.json()["suggested_username"] == "dra.quispe2"
+
+    reg_collision_auto = client.post(
+        "/api/auth/register",
+        json={
+            "email": "dra.quispe@gmail.com",
+            "username": "dra.quispe",
+            "username_auto": True,
+            "nombre_completo": "",
+            "centro_salud_id": "",
+            "password": "PrediSalud2026!",
+        },
+    )
+    assert reg_collision_auto.status_code == 201
+    auto_user = reg_collision_auto.json()["user"]
+    assert auto_user["username"] == "dra.quispe2"
+    assert auto_user["ultimo_acceso"] is not None
+
+
 def test_cors_allows_angular_origin_and_blocks_unknown_origin(client: TestClient) -> None:
     allowed = client.options(
         "/api/health",

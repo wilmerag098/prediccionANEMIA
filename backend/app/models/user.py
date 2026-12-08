@@ -25,6 +25,12 @@ class User(Base):
     email: Mapped[str] = mapped_column(
         String(160), unique=True, nullable=False, index=True
     )
+    username: Mapped[Optional[str]] = mapped_column(
+        String(60), unique=True, nullable=True, index=True
+    )
+    nombre_completo: Mapped[Optional[str]] = mapped_column(
+        String(120), nullable=True
+    )
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     rol: Mapped[str] = mapped_column(
         String(30), nullable=False, default="personal_salud"
@@ -39,6 +45,9 @@ class User(Base):
         nullable=True,
     )
     activo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    ultimo_acceso: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utc_now
     )

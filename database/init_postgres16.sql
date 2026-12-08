@@ -1,5 +1,5 @@
 -- =============================================================================
--- Inicialización PostgreSQL 16 - Sistema de Predicción y Prevención de Anemia Infantil
+-- Inicialización PostgreSQL 16 - PrediSalud: Sistema de Predicción y Prevención de Anemia Infantil
 -- Cumplimiento de Privacidad Médica: Identificadores UUID y Anonimización de Pacientes
 -- =============================================================================
 
@@ -27,15 +27,21 @@ CREATE TABLE IF NOT EXISTS centros_salud (
 CREATE TABLE IF NOT EXISTS usuarios (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email VARCHAR(160) UNIQUE NOT NULL,
+    username VARCHAR(60) UNIQUE,
+    nombre_completo VARCHAR(120),
     password_hash VARCHAR(255) NOT NULL,
     rol VARCHAR(30) NOT NULL DEFAULT 'personal_salud',
     especialidad VARCHAR(100) NOT NULL DEFAULT 'Enfermería CRED / Pediatría',
     colegiatura_hash VARCHAR(80),
     centro_salud_id UUID REFERENCES centros_salud(id) ON DELETE SET NULL,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
+    ultimo_acceso TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS ix_usuarios_email_lower ON usuarios (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS ix_usuarios_username ON usuarios (username);
 
 CREATE TABLE IF NOT EXISTS pacientes_anonimos (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

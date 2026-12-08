@@ -36,36 +36,37 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
     <div class="screening-page">
       <header class="page-header">
         <div>
-          <h1 class="page-title">Formulario Clínico y Predicción XGBoost</h1>
+          <h1 class="page-title">Evaluación Temprana de Anemia Infantil</h1>
           <p class="page-subtitle">
-            Evaluación de los 7 biomarcadores pediátricos y maternos con validación fisiológica en tiempo real.
+            Ingresa los datos de crecimiento del niño o niña para estimar el riesgo de forma temprana y recibir consejos personalizados de prevención.
           </p>
         </div>
 
         <div class="preset-bar">
-          <span class="unit-hint">Perfiles Clínicos Rápidos:</span>
-          <button type="button" class="btn btn-outline btn-sm" (click)="applyPreset('high')">
-            Lactante Alto Riesgo (9m)
+          <span class="unit-hint">Ejemplos guiados:</span>
+          <button type="button" class="btn btn-outline btn-sm" (click)="applyPreset('low')">
+            Crecimiento Saludable (42m)
           </button>
           <button type="button" class="btn btn-outline btn-sm" (click)="applyPreset('moderate')">
-            Vigilancia Altitud (18m)
+            Seguimiento en Altura (18m)
           </button>
-          <button type="button" class="btn btn-outline btn-sm" (click)="applyPreset('low')">
-            Control Eutrófico (42m)
+          <button type="button" class="btn btn-outline btn-sm" (click)="applyPreset('high')">
+            Atención Prioritaria (9m)
           </button>
         </div>
       </header>
 
       <div class="screening-grid">
-        <!-- Columna Izquierda: Formulario Clínico -->
+        <!-- Columna Izquierda: Formulario Amigable y Validado -->
         <section class="card form-panel">
           <form [formGroup]="clinicalForm" (ngSubmit)="submitPrediction()" novalidate>
-            <div class="section-label">1. Identificación Anonimizada y Contexto Epidemiológico</div>
+            <div class="section-badge">Paso 1 · Datos Generales y Ubicación</div>
+
             <div class="form-row-2">
               <div class="form-group">
                 <label class="form-label" for="codigo_anonimo">
                   Código Paciente Anonimizado
-                  <span class="unit-hint">Opcional (Autogenera UUID)</span>
+                  <span class="unit-hint">Opcional (Protege privacidad)</span>
                 </label>
                 <input
                   id="codigo_anonimo"
@@ -83,24 +84,24 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="sexo">Sexo Biológico</label>
+                <label class="form-label" for="sexo">Sexo del Niño/a</label>
                 <select id="sexo" class="form-control" formControlName="sexo">
-                  <option value="F">Femenino (F)</option>
-                  <option value="M">Masculino (M)</option>
+                  <option value="F">Niña (Femenino)</option>
+                  <option value="M">Niño (Masculino)</option>
                 </select>
               </div>
             </div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label class="form-label" for="centro_salud_id">Establecimiento de Salud</label>
+                <label class="form-label" for="centro_salud_id">Centro de Salud</label>
                 <select
                   id="centro_salud_id"
                   class="form-control"
                   formControlName="centro_salud_id"
                   (change)="onCenterChange()"
                 >
-                  <option value="">-- Atención General / Seleccionar --</option>
+                  <option value="">-- Atención Familiar / Seleccionar --</option>
                   @for (c of centers(); track c.id) {
                     <option [value]="c.id">{{ c.nombre }} ({{ c.altitud_msnm }} msnm)</option>
                   }
@@ -109,7 +110,7 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
 
               <div class="form-group">
                 <label class="form-label" for="altitud_msnm">
-                  Altitud de Residencia
+                  Altitud de la Localidad
                   <span class="unit-hint">0 – 5500 msnm</span>
                 </label>
                 <input
@@ -126,15 +127,16 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
             </div>
 
             <div class="section-divider"></div>
+
             <div class="section-header-inline">
-              <div class="section-label">2. Los 7 Biomarcadores del Modelo XGBoost</div>
+              <div class="section-badge">Paso 2 · Los 7 Indicadores de Crecimiento y Salud</div>
               <button
                 type="button"
-                class="btn btn-soft btn-sm"
+                class="btn btn-secondary btn-sm"
                 (click)="autoEstimateZScores()"
                 [disabled]="estimatingZ()"
               >
-                {{ estimatingZ() ? 'Calculando...' : 'Calcular Z-Scores OMS Sugeridos' }}
+                {{ estimatingZ() ? 'Calculando...' : 'Autocalcular Puntajes OMS' }}
               </button>
             </div>
 
@@ -159,7 +161,7 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
 
               <div class="form-group">
                 <label class="form-label" for="hemoglobina_madre">
-                  4. Hemoglobina Materna
+                  4. Hemoglobina de la Mamá
                   <span class="unit-hint">4.0 – 20.0 g/dL</span>
                 </label>
                 <input
@@ -197,7 +199,7 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
 
               <div class="form-group">
                 <label class="form-label" for="talla_cm">
-                  3. Talla / Longitud
+                  3. Talla / Estatura
                   <span class="unit-hint">45.0 – 130.0 cm</span>
                 </label>
                 <input
@@ -217,7 +219,7 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
             <div class="form-row-3">
               <div class="form-group">
                 <label class="form-label" for="z_score_talla_edad">
-                  5. Z-Score Talla/Edad
+                  5. Z Talla/Edad
                   <span class="unit-hint">-6 a +6 DE</span>
                 </label>
                 <input
@@ -235,7 +237,7 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
 
               <div class="form-group">
                 <label class="form-label" for="z_score_peso_edad">
-                  6. Z-Score Peso/Edad
+                  6. Z Peso/Edad
                   <span class="unit-hint">-6 a +6 DE</span>
                 </label>
                 <input
@@ -253,7 +255,7 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
 
               <div class="form-group">
                 <label class="form-label" for="z_score_peso_talla">
-                  7. Z-Score Peso/Talla
+                  7. Z Peso/Talla
                   <span class="unit-hint">-6 a +6 DE</span>
                 </label>
                 <input
@@ -275,31 +277,31 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
             }
 
             <div class="section-divider"></div>
-            <div class="section-label">3. Factores Preventivos y Clínicos Complementarios</div>
+            <div class="section-badge">Paso 3 · Hábitos de Alimentación y Cuidado</div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label class="form-label" for="lactancia_tipo">Alimentación / Lactancia</label>
+                <label class="form-label" for="lactancia_tipo">Tipo de Alimentación</label>
                 <select id="lactancia_tipo" class="form-control" formControlName="lactancia_tipo">
-                  <option value="COMPLEMENTARIA">Alimentación Complementaria + LM</option>
+                  <option value="COMPLEMENTARIA">Comiditas + Lactancia Materna</option>
                   <option value="EXCLUSIVA">Lactancia Materna Exclusiva</option>
                   <option value="MIXTA">Lactancia Mixta</option>
-                  <option value="FORMULA">Sucedáneo / Fórmula Infantil</option>
-                  <option value="DESTETADO">Olla Familiar (Destetado)</option>
+                  <option value="FORMULA">Fórmula Infantil</option>
+                  <option value="DESTETADO">Comida Familiar Completa</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="adherencia_suplementacion">Adherencia a Hierro</label>
+                <label class="form-label" for="adherencia_suplementacion">Constancia con el Hierro</label>
                 <select
                   id="adherencia_suplementacion"
                   class="form-control"
                   formControlName="adherencia_suplementacion"
                 >
-                  <option value="NO_APLICA">Sin suplementación activa</option>
-                  <option value="ALTA">Alta (>= 80% de dosis cumplidas)</option>
-                  <option value="MEDIA">Media (50% – 79%)</option>
-                  <option value="BAJA">Baja (< 50% o interrumpida)</option>
+                  <option value="NO_APLICA">Aún no recibe suplemento</option>
+                  <option value="ALTA">Constante (casi todos los días)</option>
+                  <option value="MEDIA">Regular (algunos días por semana)</option>
+                  <option value="BAJA">Poca constancia o suspendido</option>
                 </select>
               </div>
             </div>
@@ -307,12 +309,12 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
             <div class="checkbox-row">
               <label class="check-item">
                 <input type="checkbox" formControlName="recibe_suplemento_hierro" />
-                <span>Recibe actualmente suplemento de hierro / micronutrientes</span>
+                <span>El niño/a recibe actualmente gotitas, jarabe de hierro o micronutrientes</span>
               </label>
 
               <label class="check-item">
                 <input type="checkbox" formControlName="episodios_infeccion_recientes" />
-                <span>Episodios recientes de diarrea (EDA) o infección respiratoria (15 días)</span>
+                <span>Tuvo malestar estomacal o resfrío en las últimas 2 semanas</span>
               </label>
             </div>
 
@@ -325,26 +327,26 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
               class="btn btn-primary submit-predict-btn"
               [disabled]="clinicalForm.invalid || submitting()"
             >
-              {{ submitting() ? 'Ejecutando Modelo XGBoost...' : 'Ejecutar Predicción de Riesgo de Anemia' }}
+              {{ submitting() ? 'Analizando indicadores...' : 'Ejecutar Predicción de Riesgo de Anemia' }}
             </button>
           </form>
         </section>
 
-        <!-- Columna Derecha: Visualización de Resultados -->
+        <!-- Columna Derecha: Resultados Visuales Amigables -->
         <section class="results-panel">
           @if (result(); as res) {
             <article class="card verdict-card" [ngClass]="'verdict-' + res.nivel_riesgo">
               <div class="verdict-top">
                 <div>
-                  <span class="mono patient-chip">Paciente: {{ res.codigo_anonimo }}</span>
+                  <span class="mono patient-chip">Código: {{ res.codigo_anonimo }}</span>
                   <h2 class="verdict-title">{{ res.diagnostico_texto }}</h2>
                 </div>
                 <a
                   [routerLink]="['/educacion']"
                   [queryParams]="{ edad: res.biomarcadores['edad_meses'] }"
-                  class="btn btn-soft btn-sm"
+                  class="btn btn-secondary btn-sm"
                 >
-                  Ver Guía Nutricional por Edad
+                  Ver Guía de Alimentos
                 </a>
               </div>
 
@@ -355,29 +357,28 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
 
               <div class="diagnostic-chips">
                 <div class="diag-chip">
-                  <small>Estado Nutricional OMS</small>
+                  <small>Estado de Crecimiento</small>
                   <strong>{{ res.estado_nutricional }}</strong>
                 </div>
                 <div class="diag-chip">
-                  <small>Reserva Materna</small>
+                  <small>Salud Materna</small>
                   <strong>{{ res.estado_hb_materna }}</strong>
                 </div>
                 <div class="diag-chip">
-                  <small>Corte Hb Ajustado ({{ res.altitud_msnm }} msnm)</small>
+                  <small>Hb Ideal en su Altitud ({{ res.altitud_msnm }} msnm)</small>
                   <strong class="mono">
                     {{ res.punto_corte_hb_ajustado_nino | number: '1.2-2' }} g/dL
-                    (+{{ res.ajuste_hb_altitud_g_dl }})
                   </strong>
                 </div>
               </div>
             </article>
 
-            <!-- Plan Preventivo y Correctivo -->
+            <!-- Plan de Cuidado y Prevención -->
             <article class="card">
               <div class="card-header">
-                <h3 class="card-title">Plan de Intervención Preventiva y Correctiva</h3>
+                <h3 class="card-title">Recomendaciones de Prevención y Cuidado</h3>
                 <span class="badge badge-MODERADO">
-                  Control en {{ res.plan_intervencion.frecuencia_seguimiento_dias }} días
+                  Próximo control en {{ res.plan_intervencion.frecuencia_seguimiento_dias }} días
                 </span>
               </div>
 
@@ -386,7 +387,7 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
 
               @if (res.plan_intervencion.alertas_clinicas.length) {
                 <div class="alerts-box">
-                  <strong>Alertas Clínicas Detectadas:</strong>
+                  <strong>Puntos importantes a tener en cuenta:</strong>
                   <ul>
                     @for (alerta of res.plan_intervencion.alertas_clinicas; track alerta) {
                       <li>{{ alerta }}</li>
@@ -396,16 +397,16 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
               }
 
               <div class="plan-columns">
-                <div>
-                  <h4>Acciones Clínicas Inmediatas</h4>
+                <div class="plan-box sky-box">
+                  <h4>Pasos Recomendados</h4>
                   <ul>
                     @for (acc of res.plan_intervencion.acciones_inmediatas; track acc) {
                       <li>{{ acc }}</li>
                     }
                   </ul>
                 </div>
-                <div>
-                  <h4>Alimentos Ricos en Hierro Recomendados</h4>
+                <div class="plan-box mint-box">
+                  <h4>Alimentos Ricos en Hierro</h4>
                   <ul>
                     @for (food of res.plan_intervencion.alimentos_clave_hierro; track food) {
                       <li>{{ food }}</li>
@@ -415,16 +416,16 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
               </div>
 
               <div class="supp-box">
-                <strong>Esquema de Suplementación Sugerido:</strong>
+                <strong>Pauta de Suplementación Orientativa:</strong>
                 <p>{{ res.plan_intervencion.suplementacion_recomendada }}</p>
               </div>
             </article>
 
-            <!-- Explicabilidad Tree-SHAP -->
+            <!-- Explicabilidad Clara de Indicadores -->
             <article class="card">
               <div class="card-header">
-                <h3 class="card-title">Explicabilidad del Modelo (Impacto Biomarcadores Tree-SHAP)</h3>
-                <span class="unit-hint">{{ res.version_modelo }}</span>
+                <h3 class="card-title">¿Cómo influyó cada indicador en este resultado?</h3>
+                <span class="unit-hint">Explicabilidad IA</span>
               </div>
 
               <div class="shap-list">
@@ -440,7 +441,7 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
                         [class.shap-up]="item.direccion === 'AUMENTA_RIESGO'"
                         [class.shap-down]="item.direccion === 'REDUCE_RIESGO'"
                       >
-                        {{ item.impacto_shap > 0 ? '+' : '' }}{{ item.impacto_shap | number: '1.3-3' }}
+                        {{ item.direccion === 'AUMENTA_RIESGO' ? 'Eleva alerta' : item.direccion === 'REDUCE_RIESGO' ? 'Factor protector' : 'Neutro' }}
                       </span>
                     </div>
                     <small class="unit-hint">{{ item.interpretacion }}</small>
@@ -450,12 +451,12 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
             </article>
           } @else {
             <article class="card empty-results">
-              <div class="empty-icon">🩺</div>
-              <h3>Listo para Evaluación Clínica</h3>
+              <div class="empty-illustration">💙</div>
+              <h3>Cuidemos juntos su crecimiento</h3>
               <p>
-                Complete los 7 biomarcadores del niño/a en el formulario o utilice uno de los
-                perfiles clínicos rápidos superiores para visualizar el velocímetro de probabilidad
-                XGBoost, el desglose Tree-SHAP y el plan nutricional personalizado.
+                Completa los datos en el formulario de la izquierda o prueba uno de los
+                <strong>ejemplos guiados</strong> superiores para visualizar el velocímetro de bienestar,
+                los factores protectores y los alimentos recomendados para su edad.
               </p>
             </article>
           }
@@ -469,224 +470,266 @@ function anonymousCodeValidator(control: AbstractControl): ValidationErrors | nu
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 0.5rem;
       }
       .screening-grid {
         display: grid;
-        grid-template-columns: 1.05fr 1fr;
-        gap: 1.35rem;
+        grid-template-columns: 1.06fr 1fr;
+        gap: 1.5rem;
         align-items: start;
       }
-      .section-label {
-        font-size: 0.84rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #0f766e;
-        margin-bottom: 0.75rem;
+      .section-badge {
+        display: inline-block;
+        padding: 0.32rem 0.85rem;
+        border-radius: 999px;
+        background-color: #E0F2FE;
+        color: #0284C7;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 0.95rem;
       }
       .section-header-inline {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-bottom: 0.75rem;
+        gap: 0.6rem;
+        margin-bottom: 0.95rem;
       }
-      .section-header-inline .section-label {
+      .section-header-inline .section-badge {
         margin-bottom: 0;
       }
       .section-divider {
         height: 1px;
-        background: #e2e8f0;
-        margin: 1.15rem 0;
+        background: #E5E7EB;
+        margin: 1.3rem 0;
       }
       .form-row-2 {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 0.85rem;
-        margin-bottom: 0.85rem;
+        gap: 0.95rem;
+        margin-bottom: 0.95rem;
       }
       .form-row-3 {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 0.75rem;
-        margin-bottom: 0.85rem;
+        gap: 0.8rem;
+        margin-bottom: 0.95rem;
       }
       .checkbox-row {
         display: flex;
         flex-direction: column;
-        gap: 0.55rem;
-        margin: 0.85rem 0 1.1rem;
+        gap: 0.65rem;
+        margin: 0.95rem 0 1.25rem;
+        padding: 0.9rem 1rem;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
       }
       .check-item {
         display: flex;
         align-items: center;
-        gap: 0.55rem;
-        font-size: 0.86rem;
-        color: #334155;
+        gap: 0.6rem;
+        font-size: 0.88rem;
+        color: #374151;
         cursor: pointer;
+      }
+      .check-item input[type='checkbox'] {
+        width: 17px;
+        height: 17px;
+        accent-color: #38BDF8;
       }
       .submit-predict-btn {
         width: 100%;
-        padding: 0.82rem;
-        font-size: 0.96rem;
+        padding: 0.88rem;
+        font-size: 0.98rem;
       }
       .results-panel {
         display: flex;
         flex-direction: column;
-        gap: 1.15rem;
+        gap: 1.3rem;
       }
       .verdict-card {
-        border-top: 5px solid #059669;
+        border-top: 6px solid #22C55E;
       }
       .verdict-BAJO {
-        border-top-color: #059669;
+        border-top-color: #22C55E;
       }
       .verdict-MODERADO {
-        border-top-color: #d97706;
+        border-top-color: #F59E0B;
       }
-      .verdict-ALTO {
-        border-top-color: #ea580c;
-      }
+      .verdict-ALTO,
       .verdict-MUY_ALTO {
-        border-top-color: #dc2626;
+        border-top-color: #EF4444;
       }
       .verdict-top {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        gap: 0.75rem;
+        gap: 0.85rem;
       }
       .patient-chip {
-        font-size: 0.76rem;
-        background: #f1f5f9;
-        padding: 0.2rem 0.55rem;
-        border-radius: 6px;
-        color: #334155;
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: #F0F9FF;
+        color: #0284C7;
+        border: 1px solid #BAE6FD;
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
       }
       .verdict-title {
-        margin: 0.45rem 0 0.2rem;
-        font-size: 1.1rem;
+        margin: 0.5rem 0 0.2rem;
+        font-size: 1.12rem;
         font-weight: 800;
+        color: #374151;
       }
       .diagnostic-chips {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 0.65rem;
-        margin-top: 1rem;
+        gap: 0.75rem;
+        margin-top: 1.1rem;
       }
       .diag-chip {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 0.65rem 0.75rem;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 0.75rem 0.85rem;
       }
       .diag-chip small {
         display: block;
-        font-size: 0.72rem;
-        color: #64748b;
+        font-size: 0.74rem;
+        color: #6B7280;
+        margin-bottom: 0.15rem;
       }
       .diag-chip strong {
-        font-size: 0.84rem;
-        color: #0f172a;
+        font-size: 0.86rem;
+        color: #374151;
       }
       .priority-banner {
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         font-weight: 800;
-        color: #0f766e;
-        letter-spacing: 0.03em;
-        margin-bottom: 0.35rem;
+        color: #0284C7;
+        letter-spacing: 0.02em;
+        margin-bottom: 0.4rem;
       }
       .plan-summary {
-        font-size: 0.88rem;
-        color: #334155;
-        margin: 0 0 0.9rem;
+        font-size: 0.9rem;
+        color: #374151;
+        margin: 0 0 1rem;
       }
       .alerts-box {
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-radius: 10px;
-        padding: 0.75rem 0.95rem;
-        font-size: 0.84rem;
-        color: #92400e;
-        margin-bottom: 0.95rem;
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+        border-radius: 12px;
+        padding: 0.85rem 1.05rem;
+        font-size: 0.86rem;
+        color: #92400E;
+        margin-bottom: 1rem;
       }
       .alerts-box ul,
       .plan-columns ul {
-        margin: 0.35rem 0 0;
+        margin: 0.4rem 0 0;
         padding-left: 1.15rem;
       }
       .plan-columns {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 1rem;
-        font-size: 0.85rem;
+        font-size: 0.86rem;
+      }
+      .plan-box {
+        border-radius: 14px;
+        padding: 0.95rem 1.05rem;
+      }
+      .sky-box {
+        background: #F0F9FF;
+        border: 1px solid #BAE6FD;
+      }
+      .mint-box {
+        background: #ECFDF5;
+        border: 1px solid #A7F3D0;
       }
       .plan-columns h4 {
         margin: 0;
-        font-size: 0.84rem;
-        color: #0f172a;
+        font-size: 0.88rem;
+        color: #374151;
       }
       .supp-box {
-        margin-top: 0.95rem;
-        background: #f0fdfa;
-        border: 1px solid #99f6e4;
-        border-radius: 10px;
-        padding: 0.75rem 0.95rem;
-        font-size: 0.84rem;
+        margin-top: 1rem;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 0.85rem 1.05rem;
+        font-size: 0.86rem;
       }
       .supp-box p {
-        margin: 0.25rem 0 0;
-        color: #115e59;
+        margin: 0.3rem 0 0;
+        color: #6B7280;
       }
       .shap-list {
         display: flex;
         flex-direction: column;
-        gap: 0.7rem;
+        gap: 0.75rem;
       }
       .shap-row {
-        padding: 0.6rem 0.75rem;
-        border-radius: 8px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        padding: 0.7rem 0.9rem;
+        border-radius: 12px;
+        background: #F8FAFC;
+        border: 1px solid #E5E7EB;
       }
       .shap-header {
         display: flex;
         justify-content: space-between;
-        font-size: 0.85rem;
-        margin-bottom: 0.15rem;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.86rem;
+        margin-bottom: 0.2rem;
       }
       .shap-tag {
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         font-weight: 700;
-        padding: 0.1rem 0.45rem;
-        border-radius: 5px;
-        background: #e2e8f0;
+        padding: 0.18rem 0.6rem;
+        border-radius: 999px;
+        background: #E5E7EB;
+        color: #374151;
       }
       .shap-up {
-        background: #fee2e2;
-        color: #b91c1c;
+        background: #FFE4E6;
+        color: #BE123C;
       }
       .shap-down {
-        background: #dcfce7;
-        color: #15803d;
+        background: #DCFCE7;
+        color: #15803D;
       }
       .empty-results {
         text-align: center;
-        padding: 3.5rem 2rem;
-        color: #475569;
+        padding: 3.8rem 2.2rem;
+        color: #6B7280;
       }
-      .empty-icon {
-        font-size: 2.8rem;
-        margin-bottom: 0.5rem;
+      .empty-illustration {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 1rem;
+        border-radius: 20px;
+        background: #E0F2FE;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
       }
-      @media (max-width: 1024px) {
+      .empty-results h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.25rem;
+        color: #374151;
+      }
+      @media (max-width: 1040px) {
         .screening-grid,
         .plan-columns {
           grid-template-columns: 1fr;
         }
-        .form-row-3 {
+        .form-row-3,
+        .form-row-2 {
           grid-template-columns: 1fr;
         }
       }
@@ -853,7 +896,7 @@ export class ScreeningComponent implements OnInit {
             z_score_peso_talla: est.z_score_peso_talla,
           });
           this.zScoreHint.set(
-            `Z-Scores OMS actualizados (${est.estado_nutricional}): HAZ=${est.z_score_talla_edad}, WAZ=${est.z_score_peso_edad}, WHZ=${est.z_score_peso_talla}`
+            `Puntajes OMS sugeridos (${est.estado_nutricional}): Talla/Edad=${est.z_score_talla_edad}, Peso/Edad=${est.z_score_peso_edad}, Peso/Talla=${est.z_score_peso_talla}`
           );
         },
         error: (err) => {
@@ -901,7 +944,7 @@ export class ScreeningComponent implements OnInit {
         this.submitting.set(false);
         this.apiError.set(
           err?.error?.message ??
-            'Ocurrió un error al validar o procesar la predicción clínica.'
+            'Ocurrió un error al validar o procesar la evaluación.'
         );
       },
     });

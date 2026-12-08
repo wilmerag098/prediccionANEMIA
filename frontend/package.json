@@ -2,7 +2,7 @@
   "name": "hemoguard-anemia-frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "Plataforma Web Clínica SPA en Angular + TypeScript para Predicción y Prevención de Anemia Infantil",
+  "description": "PrediSalud - Sistema de Predicción y Prevención de Anemia Infantil en Angular + TypeScript",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --proxy-config proxy.conf.json --host 0.0.0.0 --port 4200",

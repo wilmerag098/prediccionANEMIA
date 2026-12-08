@@ -1,11 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f766e"/>
-      <stop offset="100%" stop-color="#e11d48"/>
+    <linearGradient id="prediHeart" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0066D6"/>
+      <stop offset="65%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#00C48C"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#0f172a"/>
-  <path d="M32 10 C32 10 16 28 16 40 C16 48.8 23.2 56 32 56 C40.8 56 48 48.8 48 40 C48 28 32 10 32 10 Z" fill="url(#g)"/>
-  <path d="M26 39 H38 M32 33 V45" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
+  <path
+    d="M32 54 C32 54 9 39.5 9 23.5 C9 14.8 15.8 9 23.2 9 C27.4 9 30.4 11.1 32 13.8 C33.6 11.1 36.6 9 40.8 9 C48.2 9 55 14.8 55 23.5 C55 39.5 32 54 32 54 Z"
+    fill="none"
+    stroke="url(#prediHeart)"
+    stroke-width="5.5"
+    stroke-linejoin="round"
+  />
+  <circle cx="25.5" cy="23.5" r="5.5" fill="#0077E6"/>
+  <circle cx="38.5" cy="23.5" r="5.5" fill="#0077E6"/>
+  <path
+    d="M21 36 C21 30.5 26.5 28 32 32.5 C37.5 28 43 30.5 43 36 C43 40.5 36.5 45 32 47.5 C27.5 45 21 40.5 21 36 Z"
+    fill="#FB4B5A"
+  />
 </svg>

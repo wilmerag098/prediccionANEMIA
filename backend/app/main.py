@@ -8,7 +8,13 @@ from fastapi.middleware.cors import CORSMiddleware
 import app.models  # noqa: F401 - Registra entidades en Base.metadata
 from app.api.routes import auth, dashboard, education, health_centers, history, predict
 from app.core.config import get_settings
-from app.core.database import ACTIVE_DB_BACKEND, Base, SessionLocal, engine
+from app.core.database import (
+    ACTIVE_DB_BACKEND,
+    Base,
+    SessionLocal,
+    engine,
+    sync_user_table_schema,
+)
 from app.core.exceptions import register_exception_handlers
 from app.services.ml_service import ml_service
 from app.services.seed_service import seed_initial_data
@@ -26,8 +32,9 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     # 1. Cargar modelo XGBoost entrenado (.pkl) en memoria al iniciar
     ml_service.load_model()
 
-    # 2. Garantizar esquema relacional
+    # 2. Garantizar esquema relacional y columnas evolutivas de autenticación
     Base.metadata.create_all(bind=engine)
+    sync_user_table_schema(engine)
 
     # 3. Semilla inicial idempotente si corresponde
     if settings.SEED_DEMO_DATA:

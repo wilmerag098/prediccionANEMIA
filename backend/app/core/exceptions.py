@@ -130,20 +130,34 @@ def register_exception_handlers(app: FastAPI) -> None:
         for err in exc.errors():
             loc_parts = [str(part) for part in err.get("loc", []) if part != "body"]
             field_name = ".".join(loc_parts) if loc_parts else "payload"
+            raw_msg = str(err.get("msg", "Valor inválido"))
+            if raw_msg.startswith("Value error, "):
+                raw_msg = raw_msg[len("Value error, "):]
+            elif "not a valid email address" in raw_msg.lower():
+                raw_msg = "Ingrese un correo electrónico válido (ej. usuario@dominio.pe)."
+            elif "at least 8 characters" in raw_msg.lower():
+                raw_msg = "La contraseña debe tener al menos 8 caracteres."
+            elif "at least 6 characters" in raw_msg.lower():
+                raw_msg = "La contraseña debe tener al menos 6 caracteres."
+
             formatted_errors.append(
                 {
                     "field": field_name,
-                    "message": err.get("msg", "Valor inválido"),
+                    "message": raw_msg,
                     "type": err.get("type", "validation_error"),
                 }
             )
+
+        top_message = "Datos clínicos o de entrada inválidos. Verifique los rangos permitidos."
+        if request.url.path.startswith("/api/auth") and formatted_errors:
+            top_message = formatted_errors[0]["message"]
 
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
             content={
                 "status": status.HTTP_400_BAD_REQUEST,
                 "error": "BAD_REQUEST",
-                "message": "Datos clínicos o de entrada inválidos. Verifique los rangos permitidos.",
+                "message": top_message,
                 "details": formatted_errors,
                 "path": request.url.path,
             },

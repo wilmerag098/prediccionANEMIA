@@ -90,6 +90,8 @@ def seed_initial_data(db: Session) -> None:
         staff_user = user_repo.create(
             User(
                 email="medico@salud-infantil.gob.pe",
+                username="medico",
+                nombre_completo="Dra. Elena Vargas",
                 password_hash=hash_password("Salud2026!Secure"),
                 rol="personal_salud",
                 especialidad="Pediatría y Control CRED",
@@ -98,12 +100,18 @@ def seed_initial_data(db: Session) -> None:
                 activo=True,
             )
         )
+    elif not staff_user.username:
+        staff_user.username = "medico"
+        staff_user.nombre_completo = staff_user.nombre_completo or "Dra. Elena Vargas"
+        db.commit()
 
     admin_user = user_repo.get_by_email("admin@salud-infantil.gob.pe")
     if not admin_user:
         user_repo.create(
             User(
                 email="admin@salud-infantil.gob.pe",
+                username="admin",
+                nombre_completo="Dr. Carlos Mendoza",
                 password_hash=hash_password("Admin2026!Secure"),
                 rol="admin",
                 especialidad="Vigilancia Epidemiológica Infantil",
@@ -112,6 +120,10 @@ def seed_initial_data(db: Session) -> None:
                 activo=True,
             )
         )
+    elif not admin_user.username:
+        admin_user.username = "admin"
+        admin_user.nombre_completo = admin_user.nombre_completo or "Dr. Carlos Mendoza"
+        db.commit()
 
     if pred_repo.count_all() > 0:
         return

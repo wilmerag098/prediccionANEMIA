@@ -1,4 +1,9 @@
+import os
 from typing import Dict, Generator
+
+# Garantizar que las pruebas unitarias usen siempre BD aislada en memoria sin tocar .env ni producción
+os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["ALLOW_SQLITE_FALLBACK"] = "true"
 
 from fastapi.testclient import TestClient
 import pytest
